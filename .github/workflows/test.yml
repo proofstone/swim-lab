@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Reference implementation is green
+        run: go test -count=1 ./...
+      - name: Grader actually discriminates (naive detector must fail under loss)
+        run: |
+          if go test -count=1 -tags naive ./... ; then
+            echo "naive build unexpectedly passed — the test suite is not discriminating" >&2
+            exit 1
+          fi
+          echo "naive build failed as expected"
